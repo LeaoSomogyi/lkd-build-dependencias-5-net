@@ -399,7 +399,7 @@ por padrão (`NuGetAuditMode=all`). O [`Directory.Build.props`](Directory.Build.
 
 ```bash
 dotnet list Lkd.BuildDependencias.sln package --vulnerable --include-transitive
-# resultado no dia do post: _(conferir no CI)_
+# CI de 17/12/2026: "has no vulnerable packages given the current sources" nos 3 projetos
 ```
 
 São **avisos**, não erros. Para barrar os graves:
@@ -416,12 +416,8 @@ num script.
 
 ## 9. Build reprodutível
 
-O CI compila a API duas vezes, limpando entre uma e outra, e compara o SHA-256 da dll:
-
-```text
-1ª compilação: _(conferir no CI)_
-2ª compilação: _(conferir no CI)_
-```
+O CI compila a API duas vezes, limpando entre uma e outra, e compara o SHA-256 da dll. O passo imprime os dois e falha se
+diferirem; no CI do post, saíram iguais.
 
 `Deterministic=true` já é o padrão do compilador: a mesma entrada gera a mesma dll, byte a byte, sem data nem GUID
 aleatório dentro. `ContinuousIntegrationBuild=true` (só no CI) normaliza os caminhos da máquina. No Maven isso também
