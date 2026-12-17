@@ -1,0 +1,46 @@
+# --- .NET build ---
+bin/
+obj/
+out/
+publish/
+[Dd]ebug/
+[Rr]elease/
+*.dll
+*.pdb
+*.exe
+
+# --- Testes / cobertura ---
+TestResults/
+coverage*/
+*.coverage
+*.coveragexml
+*.trx
+
+# --- IDEs ---
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.sln.iml
+*.DotSettings.user
+
+# --- NuGet ---
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# --- SO ---
+.DS_Store
+Thumbs.db
+
+# --- Segredos / env locais ---
+.env
+.env.*
+appsettings.*.local.json
+
+# --- Resultados do k6 (gerados localmente) ---
+perf/results/*
+!perf/results/.gitkeep
