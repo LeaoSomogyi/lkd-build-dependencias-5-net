@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- TargetFramework (net10.0), Nullable, ImplicitUsings, Version e as regras do NuGet vêm do Directory.Build.props. -->
+  <PropertyGroup>
+    <RootNamespace>Lkd.BuildDependencias.Api</RootNamespace>
+    <AssemblyName>Lkd.BuildDependencias.Api</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Módulo da mesma solution (Maven: <dependency> do lkd-build-core). A ordem de build sai daqui, não do .sln. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Lkd.BuildDependencias.Core\Lkd.BuildDependencias.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Dependências DIRETAS, sem Version: a versão vem do Directory.Packages.props (CPM). É o par do <dependency> sem
+    <version> do Maven. O ASP.NET Core não aparece: ele vem do Sdk="Microsoft.NET.Sdk.Web", como FrameworkReference.
+  -->
+  <ItemGroup>
+    <PackageReference Include="MongoDB.Driver" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <!-- Lê o .deps.json em runtime (peças 2 a 4). Não faz parte do framework compartilhado. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyModel" />
+  </ItemGroup>
+
+  <!--
+    Peça 5: o lock deste projeto vai DENTRO da dll, para o app comparar com o que está rodando.
+    Condition: sem lock (1º restore da vida do repo), o build continua funcionando; quem reclama é o teste.
+    Content Remove: o SDK Web trata *.json como conteúdo e publicaria uma segunda cópia do arquivo.
+  -->
+  <ItemGroup>
+    <Content Remove="packages.lock.json" />
+    <EmbeddedResource Include="packages.lock.json" LogicalName="packages.lock.json" Condition="Exists('packages.lock.json')" />
+  </ItemGroup>
+
+</Project>

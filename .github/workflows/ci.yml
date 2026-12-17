@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "ci/**", "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_CLI_UI_LANGUAGE: en
+
+# O GitHub Actions já define CI=true, e o Directory.Build.props liga o RestoreLockedMode com isso.
+jobs:
+  build-test:
+    name: Build + testes (.NET 10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet --version
+
+      - name: Restore travado (packages.lock.json)
+        # A conferência de existência não é excesso de zelo: com --locked-mode e SEM o arquivo, o NuGet não falha, ele
+        # cria o lock em silêncio e segue. O modo travado só protege contra um lock DIFERENTE (NU1004).
+        run: |
+          missing=0
+          for project in src/Lkd.BuildDependencias.Core src/Lkd.BuildDependencias.Api tests/Lkd.BuildDependencias.Tests; do
+            if [ ! -f "$project/packages.lock.json" ]; then
+              echo "::error::Falta $project/packages.lock.json. Copie do passo 'Lock que o CI geraria' e faça o commit."
+              missing=1
+            fi
+          done
+          [ "$missing" = 0 ] || exit 1
+          dotnet restore Lkd.BuildDependencias.sln --locked-mode
+
+      - name: Lock que o CI geraria
+        # É assim que se aceita um lock novo sem ter o SDK na máquina: copie cada arquivo daqui e faça o commit.
+        # Ele também deixa os locks no disco, para build e testes rodarem neste mesmo ciclo e mostrarem todos os erros.
+        if: failure()
+        run: |
+          dotnet restore Lkd.BuildDependencias.sln --force-evaluate -p:RestoreLockedMode=false
+          for f in src/*/packages.lock.json tests/*/packages.lock.json; do
+            echo "-----BEGIN $f-----"
+            cat "$f"
+            echo
+            echo "-----END $f-----"
+          done
+
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: dotnet build Lkd.BuildDependencias.sln -c Release --no-restore
+
+      - name: Testes
+        if: ${{ !cancelled() }}
+        run: dotnet test Lkd.BuildDependencias.sln -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Por que o MongoDB.Bson está aqui? (dotnet nuget why)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: dotnet nuget why src/Lkd.BuildDependencias.Api/Lkd.BuildDependencias.Api.csproj MongoDB.Bson
+
+      - name: Conflito de versões (NU1605)
+        if: ${{ !cancelled() }}
+        run: ./demos/conflito/run.sh
+
+      - name: Auditoria de vulnerabilidades
+        # Informativo: um CVE publicado hoje não pode quebrar um commit de ontem.
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: dotnet list Lkd.BuildDependencias.sln package --vulnerable --include-transitive
+
+      - name: Build reprodutível (duas compilações, mesmo SHA-256)
+        if: ${{ !cancelled() }}
+        run: |
+          api=src/Lkd.BuildDependencias.Api
+          build() {
+            dotnet clean Lkd.BuildDependencias.sln -c Release -v quiet >&2
+            dotnet build $api/Lkd.BuildDependencias.Api.csproj -c Release --no-restore --no-incremental --disable-build-servers -v quiet >&2
+            sha256sum $api/bin/Release/net10.0/Lkd.BuildDependencias.Api.dll | cut -d' ' -f1
+          }
+          first=$(build)
+          second=$(build)
+          echo "1ª compilação: $first"
+          echo "2ª compilação: $second"
+          [ -n "$first" ] && [ "$first" = "$second" ] || { echo "::error::O mesmo código gerou duas dlls diferentes."; exit 1; }
+          echo "✅ mesmo código, mesma dll, byte a byte"
+
+  docker-smoke:
+    name: Docker Compose + smoke test
+    runs-on: ubuntu-latest
+    needs: build-test
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Subir mongo + app
+        run: docker compose up --build -d --wait mongo app
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+      - name: Smoke test do contrato HTTP
+        run: ./scripts/smoke.sh
+        env:
+          BASE_URL: http://localhost:8082
+          EXPECTED_COMMIT: ${{ github.sha }}
+      - name: Dependências em execução
+        run: |
+          curl -fsS http://localhost:8082/api/build/dependencies \
+            | jq -r '"total \(.total), diretas \(.direct)", (.items[] | "\(if .direct then "direta    " else "transitiva" end) \(.name) \(.version)")'
+      - name: Tamanho da imagem
+        run: |
+          docker image ls lkd-build-dependencias-5-net
+          docker image inspect -f '{{.Size}} bytes' lkd-build-dependencias-5-net:local
+      - name: Documento gravado no Mongo
+        run: docker compose exec -T mongo mongosh lkd --quiet --eval 'printjson(db.products.find().limit(3).toArray())'
+      - name: Logs do app
+        if: always()
+        run: docker compose logs app --no-color | tail -200
+      - name: Derrubar
+        if: always()
+        run: docker compose down -v
+
+  build-bench:
+    name: Tempo de build (1 rodada, informativo)
+    runs-on: ubuntu-latest
+    needs: build-test
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Imagem final (para o tamanho entrar no JSON)
+        run: docker compose build app
+      - name: scripts/build-bench.sh
+        run: RUNS=1 ./scripts/build-bench.sh
+      - name: JSON completo
+        run: cat perf/results/build-aspnetcore-10.json

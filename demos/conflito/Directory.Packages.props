@@ -1,0 +1,2 @@
+<!-- Vazio de propósito: desliga o CPM da raiz nesta pasta. Aqui as versões vão no próprio .csproj, para o conflito ficar visível. -->
+<Project />

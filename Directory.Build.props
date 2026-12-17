@@ -1,0 +1,67 @@
+<Project>
+  <!--
+    Directory.Build.props: o MSBuild importa este arquivo AUTOMATICAMENTE em todo .csproj que estiver nesta pasta ou
+    abaixo dela. Faz o papel do parent POM: o que é comum fica aqui e os .csproj ficam enxutos.
+    Atenção: só o arquivo MAIS PRÓXIMO é importado (demos/conflito tem o dele, vazio, para não herdar nada daqui).
+  -->
+  <PropertyGroup Label="Compilação">
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- C# 14 é a versão padrão do net10.0; não precisa fixar LangVersion. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!--
+      TreatWarningsAsErrors fica DESLIGADO de propósito: com a auditoria do NuGet ligada, cada CVE novo publicado
+      quebraria o build de um commit que ninguém mexeu. Ver "Auditoria" no README.
+    -->
+  </PropertyGroup>
+
+  <!--
+    Peça 1: identidade do build. O SDK grava isto nos atributos do assembly:
+      Product -> AssemblyProductAttribute (o "name" do /api/build/info)
+      Version -> AssemblyInformationalVersionAttribute = 1.0.0+<commit>
+    O "+<commit>" é automático: o SDK lê o .git (ou -p:SourceRevisionId=<sha>, no Docker).
+    Maven: <version> no POM + goal build-info do spring-boot-maven-plugin.
+  -->
+  <PropertyGroup Label="Identidade">
+    <Version>1.0.0</Version>
+    <Product>lkd-build-dependencias-5-net</Product>
+    <Authors>Leão Somogyi</Authors>
+    <Company>LeaoSomogyi</Company>
+    <Copyright>Copyright (c) 2026 Leão Somogyi</Copyright>
+    <RepositoryUrl>https://github.com/LeaoSomogyi/lkd-build-dependencias-5-net</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <!--
+    Peça 5: lock file. UM packages.lock.json por projeto, commitado, com versão resolvida e hash de cada pacote.
+    RestoreLockedMode: o restore FALHA (NU1004) em vez de reescrever o lock. Só no CI (GitHub Actions define CI=true):
+    na máquina de quem desenvolve, trocar uma versão atualiza o lock sozinho, e a mudança aparece no diff do PR.
+    Como aceitar um lock novo: ver "Lock file" no README.
+    Cuidado: se o arquivo NÃO existir, o modo travado não reclama, ele cria um. Por isso o CI confere antes.
+  -->
+  <PropertyGroup Label="Lock file">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!--
+    Peça 7: auditoria de vulnerabilidades dentro do restore (avisos NU1901 a NU1904, do menos para o mais grave).
+    Estes JÁ SÃO os padrões do .NET 10; estão escritos aqui para você vê-los. "all" inclui os pacotes transitivos.
+  -->
+  <PropertyGroup Label="Auditoria">
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+
+  <!--
+    Peça 8: build reprodutível. Deterministic já é o padrão (mesma entrada, mesma dll, byte a byte).
+    ContinuousIntegrationBuild troca os caminhos da máquina por caminhos normalizados dentro do artefato. Só no CI: ele
+    precisa do .git para saber a raiz do código, e atrapalha o debugger local.
+  -->
+  <PropertyGroup Label="Reprodutibilidade">
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

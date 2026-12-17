@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Maven: scope=test. Aqui o que é de teste mora em OUTRO projeto, e por isso nunca chega ao artefato da API. -->
+  <PropertyGroup>
+    <RootNamespace>Lkd.BuildDependencias.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <!-- PrivateAssets="all": só este projeto usa; não passa adiante (o "optional"/"provided" mais próximo do NuGet). -->
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Lkd.BuildDependencias.Core\Lkd.BuildDependencias.Core.csproj" />
+    <ProjectReference Include="..\..\src\Lkd.BuildDependencias.Api\Lkd.BuildDependencias.Api.csproj" />
+  </ItemGroup>
+
+</Project>

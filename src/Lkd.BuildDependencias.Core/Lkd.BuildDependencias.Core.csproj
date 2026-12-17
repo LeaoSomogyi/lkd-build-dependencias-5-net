@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Biblioteca pura: NENHUM PackageReference, de propósito. TargetFramework, Nullable, ImplicitUsings, Version e as
+    regras do NuGet (lock, auditoria) vêm do Directory.Build.props; por isso o .csproj fica quase vazio.
+    Java: módulo core/ (artifactId lkd-build-core), que herda do pom.xml agregador.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Lkd.BuildDependencias.Core</RootNamespace>
+    <AssemblyName>Lkd.BuildDependencias.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

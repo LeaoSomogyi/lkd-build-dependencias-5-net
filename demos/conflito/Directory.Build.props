@@ -1,0 +1,3 @@
+<!-- Vazio de propósito: o MSBuild para no PRIMEIRO Directory.Build.props que achar subindo as pastas. Sem este arquivo, a
+     demo herdaria o da raiz (TargetFramework, lock file, modo travado). -->
+<Project />

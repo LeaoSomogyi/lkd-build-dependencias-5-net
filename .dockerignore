@@ -1,0 +1,28 @@
+# Saídas de build (o build acontece DENTRO do container)
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+
+# IDEs / SO
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+**/.DS_Store
+
+# Git e arquivos que não entram na imagem. Sem o .git aqui dentro, o commit chega por build arg (SOURCE_COMMIT).
+.git/
+.github/
+.gitignore
+.gitattributes
+.dockerignore
+docker-compose*.yml
+Dockerfile
+README.md
+LICENSE
+perf/
+scripts/
+demos/
+tests/

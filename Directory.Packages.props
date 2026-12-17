@@ -1,0 +1,34 @@
+<Project>
+  <!--
+    Central Package Management (CPM): as VERSÕES dos pacotes ficam só aqui; nos .csproj vai apenas
+    <PackageReference Include="..." />. É o par do <dependencyManagement> do Maven.
+    Diferença: o Spring Boot já ENTREGA a lista pronta (um BOM com centenas de versões testadas juntas). No .NET a lista
+    é sua, e o que seria o "BOM" do ASP.NET Core vem no framework compartilhado, sem versão para declarar.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!--
+      Com isto, a versão daqui vale também para pacotes TRANSITIVOS (como o dependencyManagement faz no Maven). Sem isto,
+      só para os diretos. No lock, um transitivo com versão central aparece como "type": "CentralTransitive".
+      Uso típico: corrigir um CVE de um transitivo com uma linha aqui, sem criar uma referência direta falsa.
+    -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Label="API">
+    <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
+    <!-- Documento OpenAPI nativo. Linha 10.x (acompanha o runtime): a 11.x só tem target net11.0. -->
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <!-- Só a UI (arquivos estáticos); quem gera o documento é o pacote acima. -->
+    <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
+    <!-- Lê o .deps.json em runtime (peças 2 a 4). -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup Label="Testes">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+  </ItemGroup>
+</Project>

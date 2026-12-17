@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,props,csproj,config}]
+indent_size = 2
+
+[*.sh]
+indent_size = 2
+
+# Escrito pelo NuGet, sem quebra de linha no fim: não reformatar.
+[packages.lock.json]
+insert_final_newline = false
+
+[*.md]
+trim_trailing_whitespace = false

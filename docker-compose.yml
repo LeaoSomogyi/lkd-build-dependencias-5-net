@@ -1,0 +1,62 @@
+name: lkd-build-dependencias-5-net
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: lkd-build-net-mongo
+    ports:
+      # Porta do host configurável: se o compose do repo Java já estiver usando 27017,
+      # rode com MONGO_PORT=27018 docker compose up --build
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Commit gravado na dll (peça 1). SOURCE_COMMIT=$(git rev-parse HEAD) docker compose up --build
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-unknown}
+    image: lkd-build-dependencias-5-net:local
+    container_name: lkd-build-net-app
+    ports:
+      - "8082:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__MongoDb: mongodb://mongo:27017/lkd
+      Mongo__Database: lkd
+      App__ApiKey: ${API_KEY:-lkd-demo-key}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    # Mesmos limites do repo Java, para a comparação de performance ser justa.
+    cpus: "2"
+    mem_limit: 1g
+
+  # Só sobe com: docker compose --profile perf run --rm k6
+  k6:
+    image: grafana/k6:latest
+    profiles: ["perf"]
+    depends_on:
+      - app
+    # A imagem roda como usuário "k6"; root evita erro de permissão ao gravar em ./perf/results
+    user: root
+    environment:
+      BASE_URL: http://app:8080
+      API_KEY: ${API_KEY:-lkd-demo-key}
+      STACK: ${STACK:-aspnetcore-10}
+      RESULTS_DIR: /perf/results
+    volumes:
+      - ./perf:/perf
+    command: ["run", "/perf/load.js"]
+
+volumes:
+  mongo-data:

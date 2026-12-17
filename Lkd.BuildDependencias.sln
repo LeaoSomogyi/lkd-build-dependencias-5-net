@@ -1,0 +1,57 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36000.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{131CD2AE-3B19-4FF5-8C29-C9DF84571DFE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{CFF0FE8E-A8BD-4A69-9197-56A49258A061}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{19C62359-3F4B-4AB9-8F96-0A3E19ED942D}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		Directory.Build.props = Directory.Build.props
+		Directory.Packages.props = Directory.Packages.props
+		docker-compose.yml = docker-compose.yml
+		Dockerfile = Dockerfile
+		global.json = global.json
+		nuget.config = nuget.config
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Lkd.BuildDependencias.Core", "src\Lkd.BuildDependencias.Core\Lkd.BuildDependencias.Core.csproj", "{6C1B7E52-0D43-4C0B-9A77-5B1D5E0F2A31}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Lkd.BuildDependencias.Api", "src\Lkd.BuildDependencias.Api\Lkd.BuildDependencias.Api.csproj", "{31E9F8B7-E54C-4B5F-B0CD-A832C91F8DAB}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Lkd.BuildDependencias.Tests", "tests\Lkd.BuildDependencias.Tests\Lkd.BuildDependencias.Tests.csproj", "{B05A128C-6865-4393-84F5-D948A8322F31}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6C1B7E52-0D43-4C0B-9A77-5B1D5E0F2A31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C1B7E52-0D43-4C0B-9A77-5B1D5E0F2A31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C1B7E52-0D43-4C0B-9A77-5B1D5E0F2A31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C1B7E52-0D43-4C0B-9A77-5B1D5E0F2A31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31E9F8B7-E54C-4B5F-B0CD-A832C91F8DAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31E9F8B7-E54C-4B5F-B0CD-A832C91F8DAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31E9F8B7-E54C-4B5F-B0CD-A832C91F8DAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31E9F8B7-E54C-4B5F-B0CD-A832C91F8DAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B05A128C-6865-4393-84F5-D948A8322F31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B05A128C-6865-4393-84F5-D948A8322F31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B05A128C-6865-4393-84F5-D948A8322F31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B05A128C-6865-4393-84F5-D948A8322F31}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6C1B7E52-0D43-4C0B-9A77-5B1D5E0F2A31} = {131CD2AE-3B19-4FF5-8C29-C9DF84571DFE}
+		{31E9F8B7-E54C-4B5F-B0CD-A832C91F8DAB} = {131CD2AE-3B19-4FF5-8C29-C9DF84571DFE}
+		{B05A128C-6865-4393-84F5-D948A8322F31} = {CFF0FE8E-A8BD-4A69-9197-56A49258A061}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {463D668D-F228-4AB9-9180-451906319003}
+	EndGlobalSection
+EndGlobal

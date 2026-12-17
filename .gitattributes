@@ -1,0 +1,2 @@
+# LF em todo lugar: o packages.lock.json vai dentro da dll, e o SHA-256 dela não pode depender do sistema de quem fez o clone.
+* text=auto eol=lf
