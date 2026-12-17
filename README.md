@@ -627,9 +627,12 @@ dois composes.
 
 | Stack | req/s (mín–máx) | p50 | p95 | p99 (mín–máx) |
 |---|---|---|---|---|
-| ASP.NET Core 10 | 37.926 (36.768–44.307) | 0,60 ms | 1,62 ms | 2,97 ms (2,43–3,26) |
+| ASP.NET Core 10 | 58.349 (56.567–68.168) | 0,60 ms | 1,62 ms | 2,97 ms (2,43–3,26) |
 
 Medianas das rodadas 2 a 5 (a 1 é warmup), 5 rodadas por stack alternando a ordem, `down -v` entre rodadas, 17/12/2026, Apple M5, Docker 29.9.3, k6 v2.4.0, 2 CPUs e 1 GB por app, Java 25 (G1) e .NET 10.0.16. Cenário `app` (50 VUs, 30 s).
+
+> **Como o req/s foi calculado:** requisições do cenário `app` ÷ 30 s. O `rate` que o k6 mostra no resumo (37.926) é menor porque
+> ele divide pela duração do teste inteiro (46 s), que inclui o cenário `sbom`.
 
 ## 16. Estrutura de pastas
 
