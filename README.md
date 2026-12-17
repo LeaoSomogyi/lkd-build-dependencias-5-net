@@ -592,14 +592,16 @@ docker compose build app          # para o tamanho da imagem final entrar no res
 
 | Fase | O que mede | .NET 10 |
 |---|---|---|
-| `cold` | cache vazio: baixa os pacotes e compila | _(preenchido após a validação local)_ |
-| `clean` | cache cheio, artefatos apagados | _(preenchido após a validação local)_ |
-| `noop` | roda de novo sem mudar nada | _(preenchido após a validação local)_ |
-| `incremental` | muda um arquivo do Core | _(preenchido após a validação local)_ |
-| Cache de pacotes | | _(preenchido após a validação local)_ |
-| Artefato (`out/`) | | _(preenchido após a validação local)_ |
-| Bibliotecas de terceiros no artefato | | _(preenchido após a validação local)_ |
-| Imagem final | | _(preenchido após a validação local)_ |
+| `cold` | cache vazio: baixa os pacotes e compila | 4,33 s |
+| `clean` | cache cheio, artefatos apagados | 1,07 s |
+| `noop` | roda de novo sem mudar nada | 0,66 s |
+| `incremental` | muda um arquivo do Core | 0,72 s |
+| Cache de pacotes | | 56,4 MB |
+| Artefato (`out/`) | | 7,9 MB |
+| Bibliotecas de terceiros no artefato | | 10 |
+| Imagem final | | 101 MB |
+
+Mediana de 3 rodadas em 17/12/2026 (Apple M5, Docker 29.9.3, container do SDK com 2 CPUs e 3 GB). O tamanho da imagem final é o do CI.
 
 **Leia com cuidado:** a imagem do SDK do .NET já traz o ASP.NET Core dentro, e a do Maven não traz nem os plugins do
 próprio Maven. O `cold` mede isso também, e não só a velocidade de cada ferramenta. O mesmo vale para o tamanho do
